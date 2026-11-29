@@ -5,10 +5,10 @@
   "longitude": 117.2272,
   "elevation_m": 30.0,
   "timezone": "Asia/Shanghai",
-  "updated_at": "2026-11-29 08:31:05 CST",
+  "updated_at": "2026-11-29 16:36:33 CST",
   "direction_updated_at": {
-    "morning": "2026-11-29 08:31:05 CST",
-    "evening": "2026-11-29 08:31:05 CST"
+    "morning": "2026-11-29 16:36:33 CST",
+    "evening": "2026-11-29 16:36:33 CST"
   },
   "days": [
     {
@@ -264,7 +264,7 @@
   "publication": {
     "state": "completed",
     "batch_day": "2026-11-29",
-    "published_at": "2026-11-29 08:31:05 CST",
+    "published_at": "2026-11-29 16:36:33 CST",
     "valid_in_batch": 12,
     "retained_old_keys": [],
     "missing_keys": [],
