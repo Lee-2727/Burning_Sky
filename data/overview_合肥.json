@@ -5,10 +5,10 @@
   "longitude": 117.2272,
   "elevation_m": 30.0,
   "timezone": "Asia/Shanghai",
-  "updated_at": "2026-11-30 07:12:57 CST",
+  "updated_at": "2026-11-30 09:10:41 CST",
   "direction_updated_at": {
-    "morning": "2026-11-30 07:12:57 CST",
-    "evening": "2026-11-30 07:12:57 CST"
+    "morning": "2026-11-30 09:10:41 CST",
+    "evening": "2026-11-30 09:10:41 CST"
   },
   "days": [
     {
@@ -189,14 +189,14 @@
           "verdict": "完整云底球面光路扫描未发现受光（常规火烧云按0%）",
           "burn_scale": 0.0,
           "visual_burn_scale": 0.0,
-          "local_mid_cloud": 3.0,
-          "local_high_layer_cloud": 98.0,
+          "local_mid_cloud": 73.0,
+          "local_high_layer_cloud": 100.0,
           "local_high_cloud": 100.0,
           "fire_score_no_color": 0.0,
           "burn_scale_label": "不烧",
           "visual_burn_scale_label": "不烧",
           "spatial_calibration_status": "applied",
-          "spatial_corrected_point_count": 28,
+          "spatial_corrected_point_count": 24,
           "event_time": "2026-12-02T06:53:45.241967"
         },
         "GFS Global": {
@@ -221,17 +221,17 @@
       },
       "evening": {
         "ECMWF IFS 0.25°": {
-          "probability": 0.0,
+          "probability": 20.0,
           "color_score": 0.0,
           "color_score_status": "scored",
-          "color_score_label": "平平",
-          "color_score_note": "完整云底扫描的全部采样均为云阻挡或地平线阻挡；没有严格受光云底，色彩评分为0。",
-          "verdict": "完整云底球面光路扫描未发现受光（常规火烧云按0%）",
+          "color_score_label": "云量不足",
+          "color_score_note": "本地没有达到云量门槛的可染色区域，按0分记录色彩。",
+          "verdict": "云量不足",
           "burn_scale": 0.0,
           "visual_burn_scale": 0.0,
-          "local_mid_cloud": 3.0,
-          "local_high_layer_cloud": 2.0,
-          "local_high_cloud": 5.0,
+          "local_mid_cloud": 17.0,
+          "local_high_layer_cloud": 0.0,
+          "local_high_cloud": 17.0,
           "fire_score_no_color": 0.0,
           "burn_scale_label": "不烧",
           "visual_burn_scale_label": "不烧",
@@ -264,7 +264,7 @@
   "publication": {
     "state": "completed",
     "batch_day": "2026-11-30",
-    "published_at": "2026-11-30 07:12:57 CST",
+    "published_at": "2026-11-30 09:10:41 CST",
     "valid_in_batch": 12,
     "retained_old_keys": [],
     "missing_keys": [],
