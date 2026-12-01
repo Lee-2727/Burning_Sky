@@ -15,12 +15,8 @@
   "completed": [
     "合肥|2026-12-01|ECMWF IFS 0.25°|evening",
     "合肥|2026-12-01|ECMWF IFS 0.25°|morning",
-    "合肥|2026-12-01|GFS Global|evening",
-    "合肥|2026-12-01|GFS Global|morning",
     "合肥|2026-12-02|ECMWF IFS 0.25°|evening",
-    "合肥|2026-12-02|ECMWF IFS 0.25°|morning",
-    "合肥|2026-12-02|GFS Global|evening",
-    "合肥|2026-12-02|GFS Global|morning"
+    "合肥|2026-12-02|ECMWF IFS 0.25°|morning"
   ],
   "snapshot": {
     "schema_version": 2,
@@ -29,10 +25,10 @@
     "longitude": 117.2272,
     "elevation_m": 30.0,
     "timezone": "Asia/Shanghai",
-    "updated_at": "2026-12-01 01:13:37 CST",
+    "updated_at": "2026-12-01 02:23:18 CST",
     "direction_updated_at": {
-      "morning": "2026-12-01 01:13:37 CST",
-      "evening": "2026-12-01 01:13:37 CST"
+      "morning": "2026-12-01 02:23:18 CST",
+      "evening": "2026-12-01 02:23:18 CST"
     },
     "days": [
       {
@@ -94,7 +90,7 @@
             "burn_scale_label": "不烧",
             "visual_burn_scale_label": "不烧",
             "spatial_calibration_status": "applied",
-            "spatial_corrected_point_count": 23,
+            "spatial_corrected_point_count": 18,
             "event_time": "2026-12-01T17:06:51.927500"
           },
           "GFS Global": {
@@ -122,20 +118,20 @@
         "date": "2026-12-02",
         "morning": {
           "ECMWF IFS 0.25°": {
-            "probability": 64.0,
+            "probability": 82.0,
             "color_score": 50.0,
             "color_score_status": "scored",
             "color_score_label": "绚烂",
             "color_score_note": "色彩质量评价AOD、能见度及严格验证的云底受光太阳高度角深度与跨度；不因受光面积或云量规模直接加分。",
             "verdict": "逐分钟目标采样存在有效受光时刻",
-            "burn_scale": 48.96,
-            "visual_burn_scale": 59.53,
-            "local_mid_cloud": 52.0,
-            "local_high_layer_cloud": 92.0,
+            "burn_scale": 33.64,
+            "visual_burn_scale": 94.46,
+            "local_mid_cloud": 8.0,
+            "local_high_layer_cloud": 94.0,
             "local_high_cloud": 100.0,
-            "fire_score_no_color": 31.33,
+            "fire_score_no_color": 27.58,
             "burn_scale_label": "中烧",
-            "visual_burn_scale_label": "中烧",
+            "visual_burn_scale_label": "世纪大烧",
             "spatial_calibration_status": "applied",
             "spatial_corrected_point_count": 28,
             "event_time": "2026-12-02T06:53:45.241967"
@@ -170,9 +166,9 @@
             "verdict": "完整云底球面光路扫描未发现受光（常规火烧云按0%）",
             "burn_scale": 0.0,
             "visual_burn_scale": 0.0,
-            "local_mid_cloud": 17.0,
-            "local_high_layer_cloud": 14.0,
-            "local_high_cloud": 31.0,
+            "local_mid_cloud": 42.0,
+            "local_high_layer_cloud": 38.0,
+            "local_high_cloud": 80.0,
             "fire_score_no_color": 0.0,
             "burn_scale_label": "不烧",
             "visual_burn_scale_label": "不烧",
@@ -208,5 +204,5 @@
       }
     ]
   },
-  "saved_at": "2026-12-01T02:23:18+08:00"
+  "saved_at": "2026-12-01T12:18:44+08:00"
 }
