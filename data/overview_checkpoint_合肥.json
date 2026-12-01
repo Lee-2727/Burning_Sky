@@ -29,10 +29,10 @@
     "longitude": 117.2272,
     "elevation_m": 30.0,
     "timezone": "Asia/Shanghai",
-    "updated_at": "2026-12-01 02:23:18 CST",
+    "updated_at": "2026-12-01 12:28:17 CST",
     "direction_updated_at": {
-      "morning": "2026-12-01 02:23:18 CST",
-      "evening": "2026-12-01 02:23:18 CST"
+      "morning": "2026-12-01 12:28:17 CST",
+      "evening": "2026-12-01 12:28:17 CST"
     },
     "days": [
       {
@@ -208,5 +208,5 @@
       }
     ]
   },
-  "saved_at": "2026-12-01T12:28:17+08:00"
+  "saved_at": "2026-12-01T16:53:42+08:00"
 }
