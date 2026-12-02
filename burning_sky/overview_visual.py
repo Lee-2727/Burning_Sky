@@ -62,7 +62,8 @@ def render_direction(days, direction, title):
             scale = _num(item.get(key))
             prob = _num(item.get('probability'))
             score = _num(item.get('color_score'))
-            if scale is not None and prob is not None and score is not None:
+            if (scale is not None and prob is not None and
+                    (score is not None or item.get('color_score_status') == 'unresolved')):
                 available += 1
                 all_scales.append(max(0.0, scale))
     axis_top = max(10.0, max(all_scales, default=0.0))
@@ -93,16 +94,24 @@ def render_direction(days, direction, title):
             probability = _num(item.get('probability'))
             score = _num(item.get('color_score'))
             tip_label = f'{short} {kind}规模'
-            if None in (scale, probability, score):
-                tip = html.escape(f'{label} {tip_label} | 数据缺失', quote=True)
+            if (scale is None or probability is None or
+                    (score is None and item.get('color_score_status') != 'unresolved')):
+                missing_parts = []
+                if scale is None:
+                    missing_parts.append('视觉规模暂不可估' if item.get('visual_burn_scale_status') == 'unresolved' else '视觉规模缺失')
+                if probability is None:
+                    missing_parts.append('概率缺失')
+                if score is None and item.get('color_score_status') == 'unresolved':
+                    missing_parts.append('色彩分暂不可估')
+                tip = html.escape(f'{label} {tip_label} | ' + '、'.join(missing_parts or ['数据缺失']), quote=True)
                 bars.append(f'<div title="{tip}" style="width:18%;max-width:18px;height:15px;border:1px dashed #9ca9b9;border-radius:4px 4px 0 0;background:rgba(100,116,139,.045);box-sizing:border-box"></div>')
                 continue
             scale = max(0.0, float(scale))
             probability = max(0.0, min(100.0, float(probability)))
-            score = max(0.0, min(100.0, float(score)))
             bar_height = min(100.0, scale / axis_top * 100.0)
             color = color_for_score(score)
-            tip = html.escape(f'{short} | 火烧云规模·{kind} {scale:.1f}% | 常规概率 {probability:.0f}% | 色彩分 {score:.0f}', quote=True)
+            color_text = f'色彩分 {max(0.0, min(100.0, float(score))):.0f}' if score is not None else '色彩分暂不可估'
+            tip = html.escape(f'{short} | 火烧云规模·{kind} {scale:.1f}% | 常规概率 {probability:.0f}% | {color_text}', quote=True)
             if probability <= 0.0 or scale <= 0.0:
                 bars.append(f'<div title="{tip}" style="width:18%;max-width:18px;height:0;flex:none;border:0;background:none"></div>')
             else:
@@ -117,7 +126,7 @@ def render_direction(days, direction, title):
     if all_zero:
         note = '本轮视觉规模均为 0%。'
     elif not available:
-        note = '当前没有可用于绘图的完整指标；缺失数据以虚线标记。'
+        note = '当前没有可确认的视觉规模；暂不可估的数据以虚线标记。'
     else:
         note = '悬停可查看视觉规模、常规概率和色彩分。'
     return f"""<div style="background:rgba(255,255,255,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.78);border-radius:22px;padding:17px 20px 14px;box-shadow:0 8px 30px rgba(23,26,54,.09);margin:10px 0 20px;color:#27344a;font-family:-apple-system,BlinkMacSystemFont,'Microsoft YaHei',sans-serif">
@@ -148,10 +157,15 @@ def manual_records_to_days(records, expected_dates=()):
         if not day or direction not in ('morning', 'evening') or model not in {m for m, _ in MODELS}:
             continue
         target = by_date.setdefault(day, {'date': day, 'morning': {}, 'evening': {}})
-        target[direction][model] = {
+        normalized = {
             'probability': row.get('probability'),
             'color_score': row.get('color_score'),
             'burn_scale': row.get('burn_scale'),
             'visual_burn_scale': row.get('visual_burn_scale'),
         }
+        for field in ('color_score', 'burn_scale', 'visual_burn_scale'):
+            normalized[field + '_status'] = 'scored' if normalized[field] is not None else 'unresolved'
+        normalized['record_status'] = ('partial' if any(normalized[k] is None for k in
+            ('probability', 'color_score', 'burn_scale', 'visual_burn_scale')) else 'complete')
+        target[direction][model] = normalized
     return [by_date[k] for k in sorted(by_date)]

@@ -96,9 +96,14 @@ def status_view(status, snapshot, now=None):
         return ('success', f'✅ 本轮多日概览更新完成，状态更新时间：{status.get("updated_at", "未知")}。')
     if state in ('partial', 'failed', 'rate_limited'):
         if status.get('partial_published'):
-            return ('warning', f'⚠️ 本轮 {status.get("success_count", "?")}/{task_total} 项有效，'
-                    f'已正式发布；沿用旧数据 {status.get("retained_old_count", 0)} 项，'
-                    f'缺失 {status.get("missing_count", 0)} 项。')
+            partial_count = int(status.get('partial_count', 0) or 0)
+            complete_count = status.get('complete_count')
+            if complete_count is None:
+                complete_count = max(0, int(status.get('success_count', 0) or 0)-partial_count)
+            return ('warning', f'⚠️ 本轮 {status.get("success_count", "?")}/{task_total} 项已有可发布结果，'
+                    f'其中完整 {complete_count} 项、部分指标暂不可估 {partial_count} 项；'
+                    f'沿用旧数据 {status.get("retained_old_count", 0)} 项，'
+                    f'完全缺失 {status.get("missing_count", 0)} 项。')
         if completed:
             return ('success', f'✅ 当前仍可查看完整三日预测（{published_at}）；最近一次后台任务状态为 {state}。')
         return ('warning', f'⚠️ 后台任务尚未全部完成（{state}）；已成功的预测仍可查看。'

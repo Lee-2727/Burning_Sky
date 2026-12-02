@@ -10,16 +10,65 @@ import math
 
 MODELS = ('ECMWF IFS 0.25°', 'GFS Global')
 DIRECTIONS = ('morning', 'evening')
-FIELDS = ('probability', 'color_score', 'burn_scale')
+
+
+def _finite_number(value):
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)
+            and math.isfinite(float(value)))
+
+
+def _numeric_or_explicitly_unresolved(row, field, status_field):
+    value = row.get(field)
+    if _finite_number(value):
+        return True
+    return value is None and row.get(status_field) == 'unresolved'
 
 
 def valid_record(row):
-    return isinstance(row, dict) and all(
-        isinstance(row.get(field), (int, float))
-        and not isinstance(row.get(field), bool)
-        and math.isfinite(row[field])
-        for field in FIELDS
-    )
+    """A usable record may contain explicitly unresolved secondary metrics.
+
+    Probability must always be numeric. Legacy rows need numeric color and
+    geometry; new rows may leave either metric unknown only when its explicit
+    status is ``unresolved``. An absent value without its status is rejected.
+    """
+    if not isinstance(row, dict) or not _finite_number(row.get('probability')):
+        return False
+    if not _numeric_or_explicitly_unresolved(row, 'color_score', 'color_score_status'):
+        return False
+    if not _numeric_or_explicitly_unresolved(row, 'burn_scale', 'burn_scale_status'):
+        return False
+    # A probability-only result is still publishable when every missing
+    # secondary metric is explicitly marked unresolved. It must never be
+    # confused with a complete forecast or silently converted to zero.
+    return True
+
+
+def publishable_record(row):
+    """Validate a new updater record, including explicit visual-scale status."""
+    return (valid_record(row) and
+            _numeric_or_explicitly_unresolved(
+                row, 'visual_burn_scale', 'visual_burn_scale_status'))
+
+
+def record_is_partial(row):
+    if not isinstance(row, dict):
+        return False
+    if row.get('record_status') == 'partial':
+        return True
+    return any(row.get(field) is None and row.get(status_field) == 'unresolved'
+               for field, status_field in (
+                   ('color_score', 'color_score_status'),
+                   ('burn_scale', 'burn_scale_status'),
+                   ('visual_burn_scale', 'visual_burn_scale_status'))) or (
+                       'visual_burn_scale' in row and row.get('visual_burn_scale') is None)
+
+
+def record_quality(row):
+    """Number of independently computed forecast metrics in a usable row."""
+    if not isinstance(row, dict):
+        return 0
+    return sum(_finite_number(row.get(field)) for field in
+               ('probability', 'color_score', 'burn_scale', 'visual_burn_scale'))
 
 
 def count_valid(snapshot, dates, models=MODELS):
@@ -76,7 +125,8 @@ def restore_missing_only(published, checkpoint, dates, completed, city, models=M
                 src_record = src_group.get(model)
                 dst_record=dst_group.get(model)
                 if task_id in completed and valid_record(src_record):
-                    if not valid_record(dst_record):
+                    if (not valid_record(dst_record) or
+                            record_quality(src_record) > record_quality(dst_record)):
                         dst_group[model] = deepcopy(src_record)
                         filled += 1
                     elif isinstance(dst_record,dict) and isinstance(src_record,dict):

@@ -240,17 +240,47 @@ def local_illumination(profiles, event_dt, direction, utc_offset, lat, lon,
                        potential_km, minutes=30, samples_per_face=32,
                        verified_target_bands=None, verified_target_bottom_points=None,
                        include_faces=False):
+    # Keep unavailable causes distinct. In particular, an empty/unknown range
+    # is not evidence that the forecast contains zero colourable cloud.
+    profile_count = len(profiles or [])
     if not profiles or not event_dt or potential_km is None or potential_km<=0:
-        return {'available':False,'reason':'缺少剖面、时间或有效霞云距','times':[]}
+        missing = []
+        if not profiles: missing.append('profiles')
+        if not event_dt: missing.append('event_time')
+        if potential_km is None or potential_km<=0: missing.append('potential_range')
+        return {'available':False,'reason_code':'missing_required_input',
+                'reason':'缺少剖面、时间或有效霞云距','missing_inputs':missing,
+                'profile_count':profile_count,'potential_km':potential_km,'times':[]}
     cells=profile_cloud_cells(profiles,threshold=0.000001,
                               blur_horizontal_km=0.,blur_vertical_km=0.)
+    target_cells=[c for c in cells if float(c.get('top_km',0) or 0)>1.5
+                  and float(c.get('start_km',0) or 0)<float(potential_km)-1e-7]
     minute_offsets=list(range(-minutes,1) if direction=='morning' else range(0,minutes+1))
     projection=projection_zone_illumination(cells,potential_km,
         verified_target_bottom_points,verified_target_bands,minute_offsets,
         include_faces=include_faces)
     zones=projection['zones']
     if not zones:
-        return {'available':False,'reason':'霞云距内没有满足条件的中高云采样区','times':[]}
+        # If the pressure profiles contain no eligible target cells, preserve
+        # that as a diagnostic. It is not the same as a failed profile/ray scan.
+        has_numeric_cloud_amount = any(
+            isinstance(lv.get('cloud_cover'), (int, float))
+            for prof in (profiles or []) for lv in (prof.get('levels') or [])
+            if isinstance(lv, dict))
+        reason_code = ('profile_cloud_amount_missing' if not has_numeric_cloud_amount else
+                       'no_eligible_mid_high_target_zones' if not target_cells else
+                       'target_zone_projection_unavailable')
+        reason = ('剖面缺少可用云量字段，无法确认是否存在中高云目标'
+                  if reason_code == 'profile_cloud_amount_missing' else
+                  '霞云距内没有满足条件的中高云采样区'
+                  if reason_code == 'no_eligible_mid_high_target_zones' else
+                  '存在候选云格，但未能形成有效水平目标分区')
+        return {'available':False,
+                'reason_code':reason_code,
+                'reason':reason,
+                'profile_count':profile_count,'profile_cloud_cell_count':len(cells),
+                'eligible_target_cell_count':len(target_cells),
+                'potential_km':float(potential_km),'times':[]}
     total_visual=sum(float(z.get('visual_weight_sr',0.0)) for z in zones)
     result=[]
     for m in minute_offsets:
@@ -285,7 +315,10 @@ def local_illumination(profiles, event_dt, direction, utc_offset, lat, lon,
             'visual_total_solid_angle_sr':total_visual,
             'dominant':None,'representative_solar_altitude_deg':solar_angle,
             'possible_dominant':None})
-    return {'available':True,'potential_km':float(potential_km),
+    return {'available':True,'reason_code':'available','reason':'已生成有效水平目标采样区',
+        'profile_count':profile_count,'profile_cloud_cell_count':len(cells),
+        'eligible_target_cell_count':len(target_cells),
+        'potential_km':float(potential_km),
         'target_count':len(zones),'target_weight':sum(z['end_km']-z['start_km'] for z in zones),
         'eligible_zones':zones,'times':result,'direction':direction,
         'event_geometric_fraction':projection['event_geometric_fraction'],
