@@ -37,7 +37,7 @@ RETRY_WAIT_SECONDS = 25  # Short bounded wait, never repeated 180-second waits.
 # When a quota remains exhausted, retain checkpoint and leave the task unfinished;
 # later scheduled runs will retry it without redoing completed tasks.
 
-UPDATER_BUILD_ID = 'three-day-strict-underside-v2'
+UPDATER_BUILD_ID = 'three-day-partial-metrics-safe-v3'
 
 # GitHub Actions uses Linux; cap a single stalled API/forecast task so that
 # remaining valid results can still be published. No hard kill on Windows.
@@ -179,6 +179,7 @@ class _Widget:
 
 from burning_sky.spatial_pipeline import HybridSpatialMixin
 from burning_sky.overview_partial_publish import prepare_publication
+from burning_sky.overview_snapshot_guard import publishable_record
 
 class _HeadlessForecast(HybridSpatialMixin, engine.FireCloudApp):
     """不创建 Tk 窗口，直接复用现有完整预测计算流程。"""
@@ -456,10 +457,33 @@ def _record(result, direction=None):
         'scored' if color_score is not None else 'unresolved')
     if no_colorable_cloud:
         color_score = 0.0
+    burn_scale_status = 'scored' if burn_scale is not None else 'unresolved'
+    visual_burn_scale_status = 'scored' if visual_burn_scale is not None else 'unresolved'
+    metric_values = {
+        'probability': probability, 'color_score': color_score,
+        'burn_scale': burn_scale, 'visual_burn_scale': visual_burn_scale,
+    }
+    unresolved_metrics = [key for key, value in metric_values.items() if value is None]
+    record_status = 'partial' if unresolved_metrics else 'complete'
+    local_illumination_diagnostic = inferred.get('local_cloud_illumination_diagnostic') or {}
+    potential_range_diagnostic = inferred.get('potential_range_sampling_diagnostic') or {}
     return {
         "probability": probability,
         "color_score": color_score,
         "color_score_status": color_score_status,
+        "burn_scale_status": burn_scale_status,
+        "visual_burn_scale_status": visual_burn_scale_status,
+        "record_status": record_status,
+        "unresolved_metrics": unresolved_metrics,
+        "partial_result_note": (
+            '保留已完成指标；未完成指标继续标记暂不可估，不以0代替。'
+            if unresolved_metrics else None),
+        "local_illumination_diagnostic": local_illumination_diagnostic,
+        "potential_range_sampling_diagnostic": potential_range_diagnostic,
+        "cloud_hole_search_stage": inferred.get('cloud_hole_search_stage'),
+        "tintable_ratio_diagnostic": inferred.get('tintable_ratio_diagnostic'),
+        "bottom_scan_complete": (inferred.get('surface_path_diagnostics') or {}).get('bottom_scan_complete'),
+        "target_light_unresolved": inferred.get('target_light_unresolved'),
         "color_score_label": ('云量不足' if no_colorable_cloud else inferred.get('color_score_label')),
         "color_score_note": ('无可染色目标云；按有效的0分结果发布。' if no_colorable_cloud
                               else inferred.get('color_score_note')),
@@ -635,9 +659,14 @@ def main():
             'cities': early_snapshots})
         status.update(state='partial', partial_published=True,
                       success_count=early_info['current_valid'],
+                      complete_count=early_info.get('complete_current', early_info['current_valid']),
+                      partial_count=early_info.get('partial_current', 0),
+                      partial_visible_count=early_info.get('partial_visible', 0),
+                      partial_current_count=early_info.get('partial_current', 0),
                       visible_valid_count=early_info['visible_valid'],
                       retained_old_count=len(early_info['stale']),
                       missing_count=len(early_info['missing']),
+                      partial_metric_keys=early_info.get('partial', []),
                       updated_at=early_stamp,
                       message='恢复任务启动前已发布有效检查点数据；现在只补未完成项目。')
         _write_json_atomic(ROOT / 'data' / 'overview_status.json', status)
@@ -674,8 +703,7 @@ def main():
                         task_key = '|'.join((city, day.isoformat(), label, direction))
                         if task_key in checkpoint_completed:
                             previous = snapshot['days'][day_index][direction].get(label)
-                            if isinstance(previous, dict) and all(isinstance(previous.get(k), (int,float))
-                                                      for k in ('probability','color_score','burn_scale','visual_burn_scale')):
+                            if isinstance(previous, dict) and publishable_record(previous):
                                 task_index += 1
                                 print(f'[checkpoint] {task_key}: valid ({task_index}/{status["task_total"]})', flush=True)
                                 status.update(task_progress=task_index, city_progress=city_index)
@@ -723,9 +751,7 @@ def main():
                             result = runner.direction_results.get(direction)
                             record = _record(result, direction) if result else None
                             error = engine.messagebox.last_error
-                            valid_attempt = (not error and isinstance(record, dict)
-                                             and all(isinstance(record.get(k), (int, float))
-                                                     for k in ('probability', 'color_score', 'burn_scale', 'visual_burn_scale')))
+                            valid_attempt = (not error and publishable_record(record))
                             if not valid_attempt:
                                 inferred_diagnostic = ((result or {}).get('inferred') or {})
                                 print('[OVERVIEW DIAGNOSTIC] '
@@ -774,9 +800,7 @@ def main():
                             time.sleep(delay)
                             status.update(state='running', retrying_task=None, retry_attempt=None)
 
-                        valid = (not error and isinstance(record, dict)
-                                 and all(isinstance(record.get(k), (int,float))
-                                         for k in ('probability','color_score','burn_scale','visual_burn_scale')))
+                        valid = (not error and publishable_record(record))
                         if valid:
                             snapshot['days'][day_index][direction][label] = record
                             checkpoint_completed.add(task_key)
@@ -818,30 +842,36 @@ def main():
         'schema_version': 2, 'updated_at': datetime.now(TZ).isoformat(timespec='seconds'),
         'cities': published_snapshots})
 
-    if failures:
+    if (failures or summary.get('partial_visible', 0)
+            or summary.get('stale') or summary.get('missing')):
         save_checkpoint()  # Keep only unfinished task keys eligible for resume.
         status.update(
             state='rate_limited' if limit_hit else 'partial',
             failed_at=completed_at, updated_at=completed_at,
             success_count=summary['current_valid'],
+            complete_count=summary.get('complete_current', summary['current_valid']),
+            partial_count=summary.get('partial_current', 0),
+            partial_visible_count=summary.get('partial_visible', 0),
+            partial_current_count=summary.get('partial_current', 0),
             visible_valid_count=summary['visible_valid'],
             retained_old_count=len(summary['stale']),
             missing_count=len(summary['missing']),
             failure_count=len(failures), failures=failures[:30],
+            partial_metric_keys=summary.get('partial', []),
             retry_diagnostics=attempts_diagnostics,
             partial_published=True,
-            message=(f'本轮有效 {summary["current_valid"]}/{summary["total"]}；'
-                     f'正式概览已发布，旧有效记录保留 {len(summary["stale"])} 项，'
-                     f'缺失 {len(summary["missing"])} 项。失败项留待下次定时任务。'))
+            message=(f'本轮可发布 {summary["current_valid"]}/{summary["total"]} 项；'
+                     f'完整 {summary.get("complete_current", summary["current_valid"])} 项，'
+                     f'部分指标暂不可估 {summary.get("partial_visible", 0)} 项；'
+                     f'旧有效记录保留 {len(summary["stale"])} 项，完全缺失 {len(summary["missing"])} 项。'))
         _write_json_atomic(ROOT / 'data' / 'overview_status.json', status)
         published = _publish_files(status, include_results=True)
         if not published:
             raise SystemExit('Partial results computed but GitHub publication failed; inspect publish_error')
         print(f'[overview partial published] fresh={summary["current_valid"]}/{summary["total"]}; '
-              f'old_retained={len(summary["stale"])}; unknown={len(summary["missing"])}; '
-              'next scheduled run can retry only unfinished tasks.', flush=True)
-        # A PARTIAL published data set is a successful publication, but NOT a
-        # falsely completed 20/20 batch: the warning stays in status JSON.
+              f'partial_metrics={summary.get("partial_visible", 0)}; '
+              f'old_retained={len(summary["stale"])}; missing={len(summary["missing"])}; '
+              'next scheduled run can recompute unresolved metrics.', flush=True)
         return
 
     status.update(state='completed', completed_at=completed_at, updated_at=completed_at,

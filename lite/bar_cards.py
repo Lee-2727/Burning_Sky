@@ -16,7 +16,8 @@ def render(days,direction,title):
             r=(day.get(direction) or {}).get(model) or {}
             scale=_num(r.get('visual_burn_scale')); prob=_num(r.get('probability')); score=_num(r.get('color_score'))
             if scale is not None:peak=max(peak,max(0.,scale))
-            pair.append((label,scale,prob,score))
+            pair.append((label,scale,prob,score,r.get('color_score_status'),
+                         r.get('visual_burn_scale_status')))
         records.append((day.get('date',''),pair))
     ticks=''.join(f'<div>{peak*i/4:.0f}%</div>' for i in (4,3,2,1,0))
     columns=[]
@@ -24,11 +25,18 @@ def render(days,direction,title):
         try:dt=date.fromisoformat(str(day)).strftime('%m/%d')
         except (ValueError,TypeError):dt='—'
         bars=[]
-        for label,scale,prob,score in pair:
-            if scale is None or prob is None or score is None:
-                bars.append('<div class="bs-lite-bar missing" title="暂无数据">—</div>'); continue
+        for label,scale,prob,score,color_status,visual_status in pair:
+            if (scale is None or prob is None or
+                    (score is None and color_status != 'unresolved')):
+                missing=[]
+                if scale is None: missing.append('视觉规模暂不可估' if visual_status=='unresolved' else '视觉规模缺失')
+                if prob is None: missing.append('概率缺失')
+                if score is None and color_status=='unresolved': missing.append('色彩分暂不可估')
+                tip=html.escape('、'.join(missing or ['暂无数据']),quote=True)
+                bars.append(f'<div class="bs-lite-bar missing" title="{tip}">—</div>'); continue
             scale=max(0.,scale); prob=max(0.,min(100.,prob)); color=color_for_score(score)
-            tip=html.escape(f'{dt} 火烧云规模·{label}视觉{scale:.1f}% · 常规概率{prob:.0f}% · 色彩分{score:.0f}',quote=True)
+            color_text=f'色彩分{max(0.,min(100.,score)):.0f}' if score is not None else '色彩分暂不可估'
+            tip=html.escape(f'{dt} 火烧云规模·{label}视觉{scale:.1f}% · 常规概率{prob:.0f}% · {color_text}',quote=True)
             if prob<=0. or scale<=0.:
                 bars.append(f'<div class="bs-lite-bar empty" title="{tip}"></div>')
             else:

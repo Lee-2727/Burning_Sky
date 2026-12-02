@@ -42,13 +42,28 @@ def test_lite_bar_no_independent_outline_or_gray_overlay():
     assert 'gray' not in CSS.lower()
 
 def test_missing_is_distinct_from_zero():
-    rows = [{'date':'2026-11-18', 'morning':{EC:{'probability':0,'color_score':50,'visual_burn_scale':30}}}]
+    rows = [{'date':'2026-11-18', 'morning':{EC:{'probability':0,'color_score':50,
+                                                'burn_scale':30,'visual_burn_scale':None,
+                                                'visual_burn_scale_status':'unresolved'}}}]
     pro = render_direction(rows,'morning','朝霞')
     lite = render(rows,'morning','朝霞')
-    assert '数据缺失' in pro
-    assert '暂无数据' in lite
+    assert '视觉规模暂不可估' in pro
+    assert '视觉规模暂不可估' in lite
     assert 'bs-lite-bar missing' in lite
-    assert 'bs-lite-bar empty' in lite
+
+
+def test_explicitly_unresolved_color_keeps_computed_visual_scale_visible():
+    rows = [{'date':'2026-11-18', 'morning':{
+        EC:{'probability':65,'color_score':None,'color_score_status':'unresolved',
+            'visual_burn_scale':24,'record_status':'partial'},
+        GFS:{'probability':40,'color_score':50,'visual_burn_scale':12},
+    }}]
+    pro = render_direction(rows,'morning','朝霞')
+    lite = render(rows,'morning','朝霞')
+    assert '色彩分暂不可估' in pro
+    assert '色彩分暂不可估' in lite
+    assert 'opacity:0.6500' in pro
+    assert 'opacity:0.6500' in lite
 
 
 def test_overviews_render_only_visual_scales():

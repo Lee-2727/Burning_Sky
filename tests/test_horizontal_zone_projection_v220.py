@@ -63,3 +63,18 @@ def test_local_primary_mode_is_bottom_only_even_with_verified_faces():
     assert main['times'][0]['fraction']==0.0
     assert main['times'][0]['face_only_zone_count']==1
     assert reverse['times'][0]['fraction']>0.0
+
+
+def test_local_illumination_reports_missing_range_separately_from_no_targets():
+    from datetime import datetime
+    from burning_sky.local_cloud_illumination import local_illumination
+    dt=datetime(2026,11,19,17,10)
+    profiles=[{'distance_km':0.,'levels':[{'height_agl_km':8.,'cloud_cover':0.}]}]
+    missing=local_illumination(profiles,dt,'evening',8,31.8,117.2,None,minutes=0)
+    assert not missing['available']
+    assert missing['reason_code']=='missing_required_input'
+    assert 'potential_range' in missing['missing_inputs']
+    no_targets=local_illumination(profiles,dt,'evening',8,31.8,117.2,15.,minutes=0)
+    assert not no_targets['available']
+    assert no_targets['reason_code']=='no_eligible_mid_high_target_zones'
+    assert no_targets['profile_cloud_cell_count']==0

@@ -16,6 +16,7 @@ from urllib.parse import quote
 import requests
 from burning_sky.overview_snapshot_guard import (
     MODELS, DIRECTIONS, count_valid, expected_dates, restore_missing_only, valid_record,
+    record_quality,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -135,6 +136,9 @@ def from_sources(city, sources, *, today=None):
                     if not valid_record(current) and valid_record(candidate):
                         group[model] = copy.deepcopy(candidate)
                     elif valid_record(current) and valid_record(candidate):
+                        if record_quality(candidate) > record_quality(current):
+                            group[model] = copy.deepcopy(candidate)
+                            continue
                         old_visual=current.get('visual_burn_scale') if isinstance(current,dict) else None
                         new_visual=candidate.get('visual_burn_scale') if isinstance(candidate,dict) else None
                         if (not isinstance(old_visual,(int,float)) or isinstance(old_visual,bool)) and isinstance(new_visual,(int,float)) and not isinstance(new_visual,bool):
