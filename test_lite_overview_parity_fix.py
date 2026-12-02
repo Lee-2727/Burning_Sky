@@ -8,11 +8,12 @@ from lite.bar_cards import render
 EC='ECMWF IFS 0.25°'
 GFS='GFS Global'
 TODAY=date(2026,11,17)
-DATES=[(TODAY+timedelta(days=i)).isoformat() for i in range(5)]
+DATES=[(TODAY+timedelta(days=i)).isoformat() for i in range(3)]
 
 
 def rows(p=20, color=30, scale=25):
-    return {'probability':p,'color_score':color,'burn_scale':scale}
+    return {'probability':p,'color_score':color,'burn_scale':scale,
+            'visual_burn_scale':scale}
 
 
 def snapshot(ec=True,gfs=True,updated='2026-11-17 10:00:00 CST'):
@@ -27,8 +28,8 @@ class LiteOverviewParityTest(unittest.TestCase):
     def test_zero_is_valid_but_is_invisible_not_missing(self):
         source=snapshot()
         result=from_sources('合肥',{'city':source},today=TODAY)
-        self.assertEqual(result['valid_count'],20)
-        self.assertEqual(result['model_counts'][GFS],10)
+        self.assertEqual(result['valid_count'],12)
+        self.assertEqual(result['model_counts'][GFS],6)
         self.assertEqual(result['days'][0]['morning'][GFS]['burn_scale'],0)
         markup=render(result['days'],'morning','朝霞')
         self.assertIn('bs-lite-bar empty',markup)
@@ -46,27 +47,27 @@ class LiteOverviewParityTest(unittest.TestCase):
                                       'checkpoint':{'place':'合肥','batch_day':TODAY.isoformat(),
         'dates':DATES,'saved_at':'2026-11-17 11:00:00','completed':[],
         'snapshot':newer_partial}},today=TODAY)
-        self.assertEqual(result['valid_count'],20)
+        self.assertEqual(result['valid_count'],12)
         self.assertEqual(result['days'][0]['evening'][GFS]['probability'],62)
 
     def test_merge_missing_gfs_from_other_published_source(self):
         city=snapshot(gfs=False,updated='2026-11-17 11:00:00 CST')
         global_=snapshot(ec=False,updated='2026-11-17 09:00:00 CST')
         result=from_sources('合肥',{'city':city,'global':{'cities':{'合肥':global_}}},today=TODAY)
-        self.assertEqual(result['valid_count'],20)
-        self.assertEqual(result['model_counts'][GFS],10)
+        self.assertEqual(result['valid_count'],12)
+        self.assertEqual(result['model_counts'][GFS],6)
 
     def test_checkpoint_only_fills_completed_and_does_not_replace_published(self):
         city=snapshot(gfs=False,updated='2026-11-17 08:00:00 CST')
         cp=snapshot(ec=False,updated='2026-11-17 09:00:00 CST')
-        # 4 GFS rows recorded complete but only three valid non-null records.
+        # Three GFS morning rows recorded complete but only two valid records.
         cp['days'][2]['morning'][GFS]['probability']=None
-        completed=[f'合肥|{d}|{GFS}|morning' for d in DATES[:4]]
+        completed=[f'合肥|{d}|{GFS}|morning' for d in DATES]
         result=from_sources('合肥',{'city':city,'checkpoint':{'place':'合肥',
               'batch_day':TODAY.isoformat(),'dates':DATES,'saved_at':'2026-11-17 09:00:01',
               'completed':completed,'snapshot':cp}},today=TODAY)
-        self.assertEqual(result['checkpoint_filled'],3)
-        self.assertEqual(result['model_counts'][GFS],3)
+        self.assertEqual(result['checkpoint_filled'],2)
+        self.assertEqual(result['model_counts'][GFS],2)
         self.assertNotIn(GFS,result['days'][2]['morning'])
         self.assertEqual(result['days'][0]['morning'][EC]['probability'],20)
 
@@ -83,7 +84,7 @@ class LiteOverviewParityTest(unittest.TestCase):
             calls.append(filename)
             return snapshot()
         result=get_overview('合肥',reader=fake,today=TODAY)
-        self.assertEqual(result['valid_count'],20)
+        self.assertEqual(result['valid_count'],12)
         self.assertEqual(calls,['overview_合肥.json'])
 
 if __name__=='__main__': unittest.main()

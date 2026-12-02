@@ -524,6 +524,22 @@ def calculate_burn_scale(mid_cloud, high_cloud, tintable_ratio):
     return value, burn_scale_class(value)
 
 
+def _confirmed_low_mid_high_zero(range_width, complete_data_width, cover_pct):
+    """Only call a cloud resource zero when its full distance range was sampled.
+
+    A zero denominator or incomplete layer data is missing information, not a
+    measured cloud cover of zero.
+    """
+    try:
+        width = float(range_width)
+        complete = float(complete_data_width)
+        cover = float(cover_pct)
+    except (TypeError, ValueError):
+        return False
+    return (math.isfinite(width) and math.isfinite(complete) and math.isfinite(cover)
+            and width > 0.0 and complete >= width - 1e-6 and cover < 5.0)
+
+
 def visible_cloud_coverage(samples, earth_r=6371.0088):
     """Distance-cell weighted cloud resource within each layer's geometric horizon.
 
@@ -2231,6 +2247,7 @@ class FireCloudApp(tk.Tk):
                 tint_den = 0.0
                 cloud_sum = 0.0
                 range_width = 0.0
+                cloud_amount_data_width = 0.0
                 cells = []
                 if event_dt and ordered and isinstance(potential_limit, (int, float)) and potential_limit > 0:
                     for si, sm in enumerate(ordered):
@@ -2242,14 +2259,20 @@ class FireCloudApp(tk.Tk):
                         width = max(0.0, min(float(potential_limit), right)-left)
                         if width <= 0: continue
                         layer_covers = []
+                        layer_values = []
                         for key, lo, hi in (("cloud_cover_mid", 2.0, 6.0), ("cloud_cover_high", 6.0, 12.0)):
                             cover = sm.get(key)
-                            if not isinstance(cover, (int,float)) or not math.isfinite(float(cover)): continue
+                            valid_cover = (isinstance(cover, (int,float)) and math.isfinite(float(cover)))
+                            layer_values.append(valid_cover)
+                            if not valid_cover:
+                                continue
                             cover = max(0.0, min(100.0, float(cover)))
                             if cover <= 0: continue
                             # 保留中高云加和的经验近似，云量和染色分母采用同一批采样单元。
                             layer_covers.append(cover)
                             cells.append((d, lo, hi, width * cover))
+                        if all(layer_values):
+                            cloud_amount_data_width += width
                         cloud_sum += width * min(100.0, sum(layer_covers))
                         range_width += width
                     tint_den = sum(weight for _, _, _, weight in cells)
@@ -2271,6 +2294,8 @@ class FireCloudApp(tk.Tk):
                                 lit_sum += weight * lit
                             tint_num = max(tint_num, lit_sum)
                 tintable_ratio = round(max(0.0, min(100.0, 100.0*tint_num/tint_den))) if tint_den > 0 else (0 if ordered else None)
+                # Record whether the mid/high layer resource was actually sampled.
+                # range_width==0 means no usable fire-cloud range, NOT 0% cloud.
                 # Debug17: shared local mid/high cloud area estimator (same cloud
                 # denominator for ratio and scale, no additional API requests).
                 from burning_sky.local_cloud_illumination import local_illumination as _local_illumination
@@ -2279,6 +2304,16 @@ class FireCloudApp(tk.Tk):
                     data['lat'], data['lon'], potential_limit,
                     verified_target_bands=(_adaptive.get('verified_target_bands') or []),
                     verified_target_bottom_points=_adaptive.get('verified_target_bottom_points'))
+                inferred['local_cloud_illumination_diagnostic'] = {
+                    'available':bool(_local_light.get('available')),
+                    'reason_code':_local_light.get('reason_code'),
+                    'reason':_local_light.get('reason'),
+                    'potential_km':_local_light.get('potential_km',potential_limit),
+                    'profile_count':_local_light.get('profile_count',len(profiles or [])),
+                    'profile_cloud_cell_count':_local_light.get('profile_cloud_cell_count'),
+                    'eligible_target_cell_count':_local_light.get('eligible_target_cell_count'),
+                    'eligible_zone_count':_local_light.get('target_count',0),
+                }
                 # Unified profile-target light coverage (1-minute diagnostic; no extra API requests).
                 # A negative sample cannot prove that a sub-minute window does not exist.
                 _light_times = []
@@ -2295,9 +2330,10 @@ class FireCloudApp(tk.Tk):
                 if _total_target_weight > 0 and _light_times:
                     tintable_ratio = round(100*_peak_fraction)
                     inferred['tintable_ratio_diagnostic'] = '已采样气压剖面内逐目标、每1分钟同步受光加权；未命中不代表连续光路不存在'
-                elif search_stage in ('spherical_raytrace_no_clear_path','spherical_raytrace_error'):
-                    tintable_ratio = 0
                 else:
+                    # No target hit / raytrace exception is not proof of zero.
+                    # A zero ratio is assigned only after the complete primary
+                    # cloud-bottom scan or a separately complete no-cloud check.
                     tintable_ratio = None
                 inferred['sampled_target_illumination'] = {
                     'times': _light_times, 'fractions': [round(x,5) for x in _light_fractions],
@@ -2539,7 +2575,7 @@ class FireCloudApp(tk.Tk):
                         'visual_method':_local_light.get('visual_method'),
                         'caveat':_local_light['caveat']}
                 else:
-                    tintable_ratio = 0 if (_complete_no_local_path or search_stage == 'spherical_raytrace_no_clear_path') else None
+                    tintable_ratio = 0 if _complete_no_local_path else None
                     visual_tintable_ratio = tintable_ratio
                     if _complete_no_local_path and _local_light.get('available'):
                         _diag_row = max(_local_light['times'], key=lambda x:x.get('face_only_zone_count',0))
@@ -2552,16 +2588,15 @@ class FireCloudApp(tk.Tk):
                         inferred['tintable_ratio_diagnostic'] = ('云底受光尚未验证；云锋面记录不计入常规逆光可染色占比。'
                             if not _bottom_scan_complete else '完整云底扫描未发现严格受光云底')
                 tintable_text = ("暂不可估" if tintable_ratio is None else f"约 {tintable_ratio}%")
-                local_cover = min(100.0, cloud_sum/range_width) if range_width > 0 else 0.0
+                local_cover = min(100.0, cloud_sum/range_width) if range_width > 0 else None
                 # A proven lack of illuminated clouds is a physical zero, not missing data.
                 # Do not turn unresolved/error ray tracing into a fabricated zero.
                 _scale_zero_reason = None
                 if _complete_no_local_path:
                     _scale_zero_reason = '完整太阳上游光路未证实本地有效光路（保守零值）'
-                elif tintable_ratio is None and local_cover < 5.0:
-                    _scale_zero_reason = '本地潜在霞云距内中高云不足5%'
-                elif tintable_ratio is None and search_stage == 'spherical_raytrace_no_clear_path':
-                    _scale_zero_reason = '严格球面光路确认无无遮挡光路'
+                elif (tintable_ratio is None and
+                      _confirmed_low_mid_high_zero(range_width, cloud_amount_data_width, local_cover)):
+                    _scale_zero_reason = '本地潜在霞云距内中高云不足5%（中高云分层采样完整）'
                 if _scale_zero_reason is not None:
                     tintable_ratio = 0.0
                     visual_tintable_ratio = 0.0
@@ -2583,7 +2618,17 @@ class FireCloudApp(tk.Tk):
                 visible_cover = visible_cloud_coverage(samples)
                 inferred['visible_cloud_cover'] = visible_cover
                 inferred['visible_low_cloud_pct'] = round(visible_cover['low'], 1)
-                inferred['potential_range_mid_high_pct'] = round(local_cover, 2)
+                inferred['potential_range_mid_high_pct'] = (round(local_cover, 2)
+                    if local_cover is not None else None)
+                inferred['potential_range_sampling_diagnostic'] = {
+                    'potential_km':potential_limit,
+                    'sampled_range_width_km':round(range_width,3),
+                    'complete_mid_high_data_width_km':round(cloud_amount_data_width,3),
+                    'mid_high_data_coverage_pct':(round(100.0*cloud_amount_data_width/range_width,1)
+                        if range_width>0 else None),
+                    'local_mid_high_cover_pct':round(local_cover,2) if local_cover is not None else None,
+                    'zero_scale_requires_complete_cloud_data':True,
+                }
                 inferred["burn_scale_index"] = burn_scale_index
                 inferred["burn_scale_label"] = burn_scale_label
                 inferred["geometric_burn_scale_index"] = geometric_burn_scale_index
@@ -2600,7 +2645,8 @@ class FireCloudApp(tk.Tk):
                 # fraction of unique target zones that were ever lit.
                 inferred["satellite_corrected_colored_area_pct"] = burn_scale_index
                 inferred["satellite_corrected_visual_colored_area_pct"] = visual_burn_scale_index
-                inferred["satellite_corrected_cloud_cover_pct"] = round(local_cover,2)
+                inferred["satellite_corrected_cloud_cover_pct"] = (round(local_cover,2)
+                    if local_cover is not None else None)
                 inferred["satellite_correction_active"] = bool(_manual_overrides)
                 special_summary_line = (f"\n特殊判定：{inferred.get('verdict_override')}" if inferred.get("verdict_override") else "")
                 if inferred.get('low_cloud_overburn'):
