@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "batch_day": "2026-12-01",
+  "batch_day": "2026-12-02",
   "updater_build": "three-day-strict-underside-v2",
   "place": "合肥",
   "model_labels": [
@@ -8,19 +8,13 @@
     "GFS Global"
   ],
   "dates": [
-    "2026-12-01",
     "2026-12-02",
-    "2026-12-03"
+    "2026-12-03",
+    "2026-12-04"
   ],
   "completed": [
-    "合肥|2026-12-01|ECMWF IFS 0.25°|evening",
-    "合肥|2026-12-01|ECMWF IFS 0.25°|morning",
-    "合肥|2026-12-01|GFS Global|evening",
-    "合肥|2026-12-01|GFS Global|morning",
     "合肥|2026-12-02|ECMWF IFS 0.25°|evening",
-    "合肥|2026-12-02|ECMWF IFS 0.25°|morning",
-    "合肥|2026-12-02|GFS Global|evening",
-    "合肥|2026-12-02|GFS Global|morning"
+    "合肥|2026-12-02|ECMWF IFS 0.25°|morning"
   ],
   "snapshot": {
     "schema_version": 2,
@@ -29,115 +23,32 @@
     "longitude": 117.2272,
     "elevation_m": 30.0,
     "timezone": "Asia/Shanghai",
-    "updated_at": "2026-12-01 12:28:17 CST",
+    "updated_at": "2026-12-01 16:56:08 CST",
     "direction_updated_at": {
-      "morning": "2026-12-01 12:28:17 CST",
-      "evening": "2026-12-01 12:28:17 CST"
+      "morning": "2026-12-01 16:56:08 CST",
+      "evening": "2026-12-01 16:56:08 CST"
     },
     "days": [
-      {
-        "date": "2026-12-01",
-        "morning": {
-          "ECMWF IFS 0.25°": {
-            "probability": 0.0,
-            "color_score": 0.0,
-            "color_score_status": "scored",
-            "color_score_label": "云量不足",
-            "color_score_note": "本地没有达到云量门槛的可染色区域，按0分记录色彩。",
-            "verdict": "云量不足",
-            "burn_scale": 0.0,
-            "visual_burn_scale": 0.0,
-            "local_mid_cloud": 0.0,
-            "local_high_layer_cloud": 0.0,
-            "local_high_cloud": 0.0,
-            "fire_score_no_color": 0.0,
-            "burn_scale_label": "不烧",
-            "visual_burn_scale_label": "不烧",
-            "spatial_calibration_status": "applied",
-            "spatial_corrected_point_count": 18,
-            "event_time": "2026-12-01T06:52:55.602782"
-          },
-          "GFS Global": {
-            "probability": 0.0,
-            "color_score": 0.0,
-            "color_score_status": "scored",
-            "color_score_label": "云量不足",
-            "color_score_note": "本地没有达到云量门槛的可染色区域，按0分记录色彩。",
-            "verdict": "云量不足",
-            "burn_scale": 0.0,
-            "visual_burn_scale": 0.0,
-            "local_mid_cloud": 0.0,
-            "local_high_layer_cloud": 0.0,
-            "local_high_cloud": 0.0,
-            "fire_score_no_color": 0.0,
-            "burn_scale_label": "不烧",
-            "visual_burn_scale_label": "不烧",
-            "spatial_calibration_status": "gfs_om_horizontal_disabled",
-            "spatial_corrected_point_count": 0,
-            "event_time": "2026-12-01T06:52:55.602782"
-          }
-        },
-        "evening": {
-          "ECMWF IFS 0.25°": {
-            "probability": 0.0,
-            "color_score": 0.0,
-            "color_score_status": "scored",
-            "color_score_label": "云量不足",
-            "color_score_note": "本地没有达到云量门槛的可染色区域，按0分记录色彩。",
-            "verdict": "云量不足",
-            "burn_scale": 0.0,
-            "visual_burn_scale": 0.0,
-            "local_mid_cloud": 0.0,
-            "local_high_layer_cloud": 0.0,
-            "local_high_cloud": 0.0,
-            "fire_score_no_color": 0.0,
-            "burn_scale_label": "不烧",
-            "visual_burn_scale_label": "不烧",
-            "spatial_calibration_status": "applied",
-            "spatial_corrected_point_count": 18,
-            "event_time": "2026-12-01T17:06:51.927500"
-          },
-          "GFS Global": {
-            "probability": 0.0,
-            "color_score": 0.0,
-            "color_score_status": "scored",
-            "color_score_label": "云量不足",
-            "color_score_note": "本地没有达到云量门槛的可染色区域，按0分记录色彩。",
-            "verdict": "云量不足",
-            "burn_scale": 0.0,
-            "visual_burn_scale": 0.0,
-            "local_mid_cloud": 0.0,
-            "local_high_layer_cloud": 0.0,
-            "local_high_cloud": 0.0,
-            "fire_score_no_color": 0.0,
-            "burn_scale_label": "不烧",
-            "visual_burn_scale_label": "不烧",
-            "spatial_calibration_status": "gfs_om_horizontal_disabled",
-            "spatial_corrected_point_count": 0,
-            "event_time": "2026-12-01T17:06:51.927500"
-          }
-        }
-      },
       {
         "date": "2026-12-02",
         "morning": {
           "ECMWF IFS 0.25°": {
-            "probability": 82.0,
-            "color_score": 50.0,
+            "probability": 20.0,
+            "color_score": 0.0,
             "color_score_status": "scored",
-            "color_score_label": "绚烂",
-            "color_score_note": "色彩质量评价AOD、能见度及严格验证的云底受光太阳高度角深度与跨度；不因受光面积或云量规模直接加分。",
-            "verdict": "逐分钟目标采样存在有效受光时刻",
-            "burn_scale": 33.64,
-            "visual_burn_scale": 94.46,
+            "color_score_label": "云量不足",
+            "color_score_note": "本地没有达到云量门槛的可染色区域，按0分记录色彩。",
+            "verdict": "云量不足",
+            "burn_scale": 0.0,
+            "visual_burn_scale": 0.0,
             "local_mid_cloud": 8.0,
-            "local_high_layer_cloud": 94.0,
-            "local_high_cloud": 100.0,
-            "fire_score_no_color": 27.58,
-            "burn_scale_label": "中烧",
-            "visual_burn_scale_label": "世纪大烧",
+            "local_high_layer_cloud": 2.0,
+            "local_high_cloud": 10.0,
+            "fire_score_no_color": 0.0,
+            "burn_scale_label": "不烧",
+            "visual_burn_scale_label": "不烧",
             "spatial_calibration_status": "applied",
-            "spatial_corrected_point_count": 28,
+            "spatial_corrected_point_count": 20,
             "event_time": "2026-12-02T06:53:45.241967"
           },
           "GFS Global": {
@@ -162,22 +73,22 @@
         },
         "evening": {
           "ECMWF IFS 0.25°": {
-            "probability": 0.0,
+            "probability": 20.0,
             "color_score": 0.0,
             "color_score_status": "scored",
             "color_score_label": "平平",
-            "color_score_note": "完整云底扫描的全部采样均为云阻挡或地平线阻挡；没有严格受光云底，色彩评分为0。",
-            "verdict": "完整云底球面光路扫描未发现受光（常规火烧云按0%）",
+            "color_score_note": "霞云距为零，没有可染色云目标",
+            "verdict": "云量不足",
             "burn_scale": 0.0,
             "visual_burn_scale": 0.0,
-            "local_mid_cloud": 42.0,
-            "local_high_layer_cloud": 38.0,
-            "local_high_cloud": 80.0,
+            "local_mid_cloud": 48.0,
+            "local_high_layer_cloud": 0.0,
+            "local_high_cloud": 48.0,
             "fire_score_no_color": 0.0,
             "burn_scale_label": "不烧",
             "visual_burn_scale_label": "不烧",
             "spatial_calibration_status": "applied",
-            "spatial_corrected_point_count": 19,
+            "spatial_corrected_point_count": 18,
             "event_time": "2026-12-02T17:06:48.212862"
           },
           "GFS Global": {
@@ -205,8 +116,13 @@
         "date": "2026-12-03",
         "morning": {},
         "evening": {}
+      },
+      {
+        "date": "2026-12-04",
+        "morning": {},
+        "evening": {}
       }
     ]
   },
-  "saved_at": "2026-12-01T16:56:08+08:00"
+  "saved_at": "2026-12-02T09:31:46+08:00"
 }
