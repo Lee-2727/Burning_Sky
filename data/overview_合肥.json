@@ -5,10 +5,10 @@
   "longitude": 117.2272,
   "elevation_m": 30.0,
   "timezone": "Asia/Shanghai",
-  "updated_at": "2026-12-05 09:47:30 CST",
+  "updated_at": "2026-12-05 23:13:46 CST",
   "direction_updated_at": {
-    "morning": "2026-12-05 09:47:30 CST",
-    "evening": "2026-12-05 09:47:30 CST"
+    "morning": "2026-12-05 23:13:46 CST",
+    "evening": "2026-12-05 23:13:46 CST"
   },
   "days": [
     {
@@ -628,7 +628,7 @@
   "publication": {
     "state": "partial",
     "batch_day": "2026-12-05",
-    "published_at": "2026-12-05 09:47:30 CST",
+    "published_at": "2026-12-05 23:13:46 CST",
     "valid_in_batch": 12,
     "partial_metric_keys": [
       "合肥|2026-12-05|ECMWF IFS 0.25°|morning",
