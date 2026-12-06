@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-06T09:00:48+08:00",
+  "updated_at": "2026-12-06T16:31:40+08:00",
   "cities": {
     "合肥": {
       "schema_version": 2,
@@ -9,10 +9,10 @@
       "longitude": 117.2272,
       "elevation_m": 30.0,
       "timezone": "Asia/Shanghai",
-      "updated_at": "2026-12-06 09:00:48 CST",
+      "updated_at": "2026-12-06 16:31:40 CST",
       "direction_updated_at": {
-        "morning": "2026-12-06 09:00:48 CST",
-        "evening": "2026-12-06 09:00:48 CST"
+        "morning": "2026-12-06 16:31:40 CST",
+        "evening": "2026-12-06 16:31:40 CST"
       },
       "days": [
         {
@@ -634,7 +634,7 @@
       "publication": {
         "state": "partial",
         "batch_day": "2026-12-06",
-        "published_at": "2026-12-06 09:00:48 CST",
+        "published_at": "2026-12-06 16:31:40 CST",
         "valid_in_batch": 12,
         "partial_metric_keys": [
           "合肥|2026-12-06|ECMWF IFS 0.25°|morning",
