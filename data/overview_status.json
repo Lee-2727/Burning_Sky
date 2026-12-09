@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
-  "state": "running",
+  "state": "partial",
   "direction": "both",
   "direction_title": "朝霞及晚霞",
   "started_at": "2026-12-09 12:00:50 CST",
-  "updated_at": "2026-12-09 12:00:54 CST",
+  "updated_at": "2026-12-09 12:00:57 CST",
   "current_model": "GFS Global",
   "model_index": 2,
   "model_total": 2,
@@ -19,5 +19,27 @@
   "city_total": 1,
   "task_progress": 12,
   "task_total": 12,
-  "next_update": "北京时间每日 03:00、09:00、14:00 同时更新朝霞和晚霞"
+  "next_update": "北京时间每日 03:00、09:00、14:00 同时更新朝霞和晚霞",
+  "failed_at": "2026-12-09 12:00:57 CST",
+  "success_count": 12,
+  "complete_count": 6,
+  "partial_count": 6,
+  "partial_visible_count": 6,
+  "partial_current_count": 6,
+  "visible_valid_count": 12,
+  "retained_old_count": 0,
+  "missing_count": 0,
+  "failure_count": 0,
+  "failures": [],
+  "partial_metric_keys": [
+    "合肥|2026-12-09|ECMWF IFS 0.25°|morning",
+    "合肥|2026-12-09|GFS Global|morning",
+    "合肥|2026-12-09|GFS Global|evening",
+    "合肥|2026-12-10|ECMWF IFS 0.25°|morning",
+    "合肥|2026-12-11|ECMWF IFS 0.25°|evening",
+    "合肥|2026-12-11|GFS Global|evening"
+  ],
+  "retry_diagnostics": {},
+  "partial_published": true,
+  "message": "本轮可发布 12/12 项；完整 6 项，部分指标暂不可估 6 项；旧有效记录保留 0 项，完全缺失 0 项。"
 }
