@@ -15,10 +15,16 @@
   "completed": [
     "合肥|2026-12-18|ECMWF IFS 0.25°|evening",
     "合肥|2026-12-18|ECMWF IFS 0.25°|morning",
+    "合肥|2026-12-18|GFS Global|evening",
+    "合肥|2026-12-18|GFS Global|morning",
     "合肥|2026-12-19|ECMWF IFS 0.25°|evening",
     "合肥|2026-12-19|ECMWF IFS 0.25°|morning",
+    "合肥|2026-12-19|GFS Global|evening",
+    "合肥|2026-12-19|GFS Global|morning",
     "合肥|2026-12-20|ECMWF IFS 0.25°|evening",
-    "合肥|2026-12-20|ECMWF IFS 0.25°|morning"
+    "合肥|2026-12-20|ECMWF IFS 0.25°|morning",
+    "合肥|2026-12-20|GFS Global|evening",
+    "合肥|2026-12-20|GFS Global|morning"
   ],
   "snapshot": {
     "schema_version": 2,
@@ -125,7 +131,7 @@
             "burn_scale": null,
             "visual_burn_scale": null,
             "local_mid_cloud": 100.0,
-            "local_high_layer_cloud": 43.666666666666664,
+            "local_high_layer_cloud": 67.22222222222223,
             "local_high_cloud": 100.0,
             "fire_score_no_color": null,
             "burn_scale_label": "暂不可估",
@@ -218,14 +224,14 @@
             "cloud_hole_search_stage": "spherical_raytrace_unresolved",
             "tintable_ratio_diagnostic": "云底受光尚未验证；云锋面记录不计入常规逆光可染色占比。",
             "bottom_scan_complete": false,
-            "target_light_unresolved": null,
+            "target_light_unresolved": true,
             "color_score_label": "平平",
             "color_score_note": "霞云距为零，没有可染色云目标",
             "verdict": "云底过低",
             "burn_scale": null,
             "visual_burn_scale": null,
             "local_mid_cloud": 100.0,
-            "local_high_layer_cloud": 62.0,
+            "local_high_layer_cloud": 0.0,
             "local_high_cloud": 100.0,
             "fire_score_no_color": null,
             "burn_scale_label": "暂不可估",
@@ -427,8 +433,8 @@
             "verdict": "云底过低",
             "burn_scale": null,
             "visual_burn_scale": null,
-            "local_mid_cloud": 97.66666666666667,
-            "local_high_layer_cloud": 97.44444444444444,
+            "local_mid_cloud": 94.33333333333333,
+            "local_high_layer_cloud": 55.55555555555556,
             "local_high_cloud": 100.0,
             "fire_score_no_color": null,
             "burn_scale_label": "暂不可估",
@@ -491,6 +497,52 @@
             "spatial_calibration_status": "applied",
             "spatial_corrected_point_count": 20,
             "event_time": "2026-12-20T07:06:21.664227"
+          },
+          "GFS Global": {
+            "probability": 0.0,
+            "color_score": 0.0,
+            "color_score_status": "scored",
+            "burn_scale_status": "scored",
+            "visual_burn_scale_status": "scored",
+            "record_status": "complete",
+            "unresolved_metrics": [],
+            "partial_result_note": null,
+            "local_illumination_diagnostic": {
+              "available": true,
+              "reason_code": "available",
+              "reason": "已生成有效水平目标采样区",
+              "potential_km": 300.0,
+              "profile_count": 22,
+              "profile_cloud_cell_count": 278,
+              "eligible_target_cell_count": 52,
+              "eligible_zone_count": 20
+            },
+            "potential_range_sampling_diagnostic": {
+              "potential_km": 300.0,
+              "sampled_range_width_km": 300.0,
+              "complete_mid_high_data_width_km": 300.0,
+              "mid_high_data_coverage_pct": 100.0,
+              "local_mid_high_cover_pct": 97.74,
+              "zero_scale_requires_complete_cloud_data": true
+            },
+            "cloud_hole_search_stage": "spherical_raytrace_no_clear_path",
+            "tintable_ratio_diagnostic": "完整云底扫描：0/465 个采样点受光；云阻挡 132，地平线阻挡 300。辅助云锋面偏轴缺测不影响常规朝晚霞云底主判。",
+            "bottom_scan_complete": true,
+            "target_light_unresolved": false,
+            "color_score_label": "平平",
+            "color_score_note": "完整云底扫描的全部采样均为云阻挡或地平线阻挡；没有严格受光云底，色彩评分为0。",
+            "verdict": "完整云底球面光路扫描未发现受光（常规火烧云按0%）",
+            "burn_scale": 0.0,
+            "visual_burn_scale": 0.0,
+            "local_mid_cloud": 100.0,
+            "local_high_layer_cloud": 35.55555555555556,
+            "local_high_cloud": 100.0,
+            "fire_score_no_color": 0.0,
+            "burn_scale_label": "不烧",
+            "visual_burn_scale_label": "不烧",
+            "spatial_calibration_status": "gfs_om_horizontal_disabled",
+            "spatial_corrected_point_count": 0,
+            "event_time": "2026-12-20T07:06:21.664227"
           }
         },
         "evening": {
@@ -543,10 +595,60 @@
             "spatial_calibration_status": "applied",
             "spatial_corrected_point_count": 18,
             "event_time": "2026-12-20T17:10:38.696586"
+          },
+          "GFS Global": {
+            "probability": 0.0,
+            "color_score": null,
+            "color_score_status": "unresolved",
+            "burn_scale_status": "unresolved",
+            "visual_burn_scale_status": "unresolved",
+            "record_status": "partial",
+            "unresolved_metrics": [
+              "color_score",
+              "burn_scale",
+              "visual_burn_scale"
+            ],
+            "partial_result_note": "保留已完成指标；未完成指标继续标记暂不可估，不以0代替。",
+            "local_illumination_diagnostic": {
+              "available": false,
+              "reason_code": "missing_required_input",
+              "reason": "缺少剖面、时间或有效霞云距",
+              "potential_km": null,
+              "profile_count": 18,
+              "profile_cloud_cell_count": null,
+              "eligible_target_cell_count": null,
+              "eligible_zone_count": 0
+            },
+            "potential_range_sampling_diagnostic": {
+              "potential_km": null,
+              "sampled_range_width_km": 0.0,
+              "complete_mid_high_data_width_km": 0.0,
+              "mid_high_data_coverage_pct": null,
+              "local_mid_high_cover_pct": null,
+              "zero_scale_requires_complete_cloud_data": true
+            },
+            "cloud_hole_search_stage": "spherical_raytrace_no_clear_path",
+            "tintable_ratio_diagnostic": "云底受光尚未验证；云锋面记录不计入常规逆光可染色占比。",
+            "bottom_scan_complete": false,
+            "target_light_unresolved": null,
+            "color_score_label": "严格受光尚未验证",
+            "color_score_note": "缺少可用的横向采样区受光结果，禁止确定性色彩评分",
+            "verdict": "光板天",
+            "burn_scale": null,
+            "visual_burn_scale": null,
+            "local_mid_cloud": 0.0,
+            "local_high_layer_cloud": 0.0,
+            "local_high_cloud": 0.0,
+            "fire_score_no_color": null,
+            "burn_scale_label": "暂不可估",
+            "visual_burn_scale_label": "暂不可估",
+            "spatial_calibration_status": "gfs_om_horizontal_disabled",
+            "spatial_corrected_point_count": 0,
+            "event_time": "2026-12-20T17:10:38.696586"
           }
         }
       }
     ]
   },
-  "saved_at": "2026-12-18T06:48:13+08:00"
+  "saved_at": "2026-12-18T06:59:08+08:00"
 }
