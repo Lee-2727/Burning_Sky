@@ -1,142 +1,20 @@
 {
   "schema_version": 2,
-  "state": "rate_limited",
+  "state": "running",
   "direction": "both",
   "direction_title": "朝霞及晚霞",
-  "started_at": "2026-12-24 07:39:20 CST",
-  "updated_at": "2026-12-24 07:39:39 CST",
-  "current_model": "GFS Global",
-  "model_index": 2,
+  "started_at": "2026-12-24 15:01:57 CST",
+  "updated_at": "2026-12-24 15:01:57 CST",
+  "current_model": "ECMWF IFS 0.25°",
+  "model_index": 1,
   "model_total": 2,
-  "completed_models": [
-    "ECMWF IFS 0.25°",
-    "GFS Global"
-  ],
+  "completed_models": [],
   "cities": [
     "合肥"
   ],
-  "city_progress": 1,
+  "city_progress": 0,
   "city_total": 1,
-  "task_progress": 12,
+  "task_progress": 0,
   "task_total": 12,
-  "next_update": "北京时间每日 03:00、09:00、14:00 同时更新朝霞和晚霞",
-  "failure_count": 12,
-  "last_error": {
-    "city": "合肥",
-    "date": "2026-12-26",
-    "model": "GFS Global",
-    "direction": "evening",
-    "error": "本轮 Open-Meteo 每小时额度已耗尽；任务延后到下次定时更新"
-  },
-  "failed_at": "2026-12-24 07:39:39 CST",
-  "success_count": 0,
-  "complete_count": 0,
-  "partial_count": 0,
-  "partial_visible_count": 6,
-  "partial_current_count": 0,
-  "visible_valid_count": 8,
-  "retained_old_count": 8,
-  "missing_count": 4,
-  "failures": [
-    {
-      "city": "合肥",
-      "date": "2026-12-24",
-      "model": "ECMWF IFS 0.25°",
-      "direction": "morning",
-      "error": "HTTP 429: Open-Meteo 当前scheduled任务冷却中，约剩余 1278 秒；本次不发起新请求"
-    },
-    {
-      "city": "合肥",
-      "date": "2026-12-24",
-      "model": "ECMWF IFS 0.25°",
-      "direction": "evening",
-      "error": "本轮 Open-Meteo 每小时额度已耗尽；任务延后到下次定时更新"
-    },
-    {
-      "city": "合肥",
-      "date": "2026-12-25",
-      "model": "ECMWF IFS 0.25°",
-      "direction": "morning",
-      "error": "本轮 Open-Meteo 每小时额度已耗尽；任务延后到下次定时更新"
-    },
-    {
-      "city": "合肥",
-      "date": "2026-12-25",
-      "model": "ECMWF IFS 0.25°",
-      "direction": "evening",
-      "error": "本轮 Open-Meteo 每小时额度已耗尽；任务延后到下次定时更新"
-    },
-    {
-      "city": "合肥",
-      "date": "2026-12-26",
-      "model": "ECMWF IFS 0.25°",
-      "direction": "morning",
-      "error": "本轮 Open-Meteo 每小时额度已耗尽；任务延后到下次定时更新"
-    },
-    {
-      "city": "合肥",
-      "date": "2026-12-26",
-      "model": "ECMWF IFS 0.25°",
-      "direction": "evening",
-      "error": "本轮 Open-Meteo 每小时额度已耗尽；任务延后到下次定时更新"
-    },
-    {
-      "city": "合肥",
-      "date": "2026-12-24",
-      "model": "GFS Global",
-      "direction": "morning",
-      "error": "本轮 Open-Meteo 每小时额度已耗尽；任务延后到下次定时更新"
-    },
-    {
-      "city": "合肥",
-      "date": "2026-12-24",
-      "model": "GFS Global",
-      "direction": "evening",
-      "error": "本轮 Open-Meteo 每小时额度已耗尽；任务延后到下次定时更新"
-    },
-    {
-      "city": "合肥",
-      "date": "2026-12-25",
-      "model": "GFS Global",
-      "direction": "morning",
-      "error": "本轮 Open-Meteo 每小时额度已耗尽；任务延后到下次定时更新"
-    },
-    {
-      "city": "合肥",
-      "date": "2026-12-25",
-      "model": "GFS Global",
-      "direction": "evening",
-      "error": "本轮 Open-Meteo 每小时额度已耗尽；任务延后到下次定时更新"
-    },
-    {
-      "city": "合肥",
-      "date": "2026-12-26",
-      "model": "GFS Global",
-      "direction": "morning",
-      "error": "本轮 Open-Meteo 每小时额度已耗尽；任务延后到下次定时更新"
-    },
-    {
-      "city": "合肥",
-      "date": "2026-12-26",
-      "model": "GFS Global",
-      "direction": "evening",
-      "error": "本轮 Open-Meteo 每小时额度已耗尽；任务延后到下次定时更新"
-    }
-  ],
-  "partial_metric_keys": [
-    "合肥|2026-12-24|ECMWF IFS 0.25°|morning",
-    "合肥|2026-12-24|GFS Global|morning",
-    "合肥|2026-12-24|GFS Global|evening",
-    "合肥|2026-12-25|ECMWF IFS 0.25°|morning",
-    "合肥|2026-12-25|GFS Global|morning",
-    "合肥|2026-12-25|ECMWF IFS 0.25°|evening"
-  ],
-  "retry_diagnostics": {
-    "合肥|2026-12-24|ECMWF IFS 0.25°|morning": {
-      "attempt": 1,
-      "reason": "HTTP 429: Open-Meteo 当前scheduled任务冷却中，约剩余 1278 秒；本次不发起新请求"
-    }
-  },
-  "partial_published": true,
-  "message": "本轮可发布 0/12 项；完整 0 项，部分指标暂不可估 6 项；旧有效记录保留 8 项，完全缺失 4 项。"
+  "next_update": "北京时间每日 03:00、09:00、14:00 同时更新朝霞和晚霞"
 }
