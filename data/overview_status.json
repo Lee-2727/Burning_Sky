@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
-  "state": "running",
+  "state": "partial",
   "direction": "both",
   "direction_title": "朝霞及晚霞",
   "started_at": "2027-01-01 15:52:32 CST",
-  "updated_at": "2027-01-01 16:00:28 CST",
+  "updated_at": "2027-01-01 16:00:30 CST",
   "current_model": "GFS Global",
   "model_index": 2,
   "model_total": 2,
@@ -20,19 +20,22 @@
   "task_progress": 12,
   "task_total": 12,
   "next_update": "北京时间每日 03:00、09:00、14:00 同时更新朝霞和晚霞",
-  "partial_published": false,
-  "success_count": 9,
-  "complete_count": 8,
+  "partial_published": true,
+  "success_count": 12,
+  "complete_count": 11,
   "partial_count": 1,
   "partial_visible_count": 1,
   "partial_current_count": 1,
-  "visible_valid_count": 10,
-  "retained_old_count": 1,
-  "missing_count": 2,
+  "visible_valid_count": 12,
+  "retained_old_count": 0,
+  "missing_count": 0,
   "partial_metric_keys": [
     "合肥|2027-01-02|ECMWF IFS 0.25°|evening"
   ],
-  "message": "恢复任务启动前已发布有效检查点数据；现在只补未完成项目。",
+  "message": "本轮可发布 12/12 项；完整 11 项，部分指标暂不可估 1 项；旧有效记录保留 0 项，完全缺失 0 项。",
   "failure_count": 0,
-  "last_error": null
+  "last_error": null,
+  "failed_at": "2027-01-01 16:00:30 CST",
+  "failures": [],
+  "retry_diagnostics": {}
 }
